@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>НМ | Тренажер морфологических норм ЕГЭ (Задание 7)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #FFFFFF; color: #000000; padding: 20px; line-height: 1.5; -webkit-user-select: none; user-select: none; }
+        
+        /* Единый контейнер с отступом 40px сверху */
+        .container { max-width: 650px; margin: 40px auto; }
+        
+        /* Фирменная шапка */
+        .brand-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #929292;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .brand-name { color: #2368EE; }
+        .brand-phone { color: #929292; text-decoration: none; }
+
+        /* Ссылка в меню платформы */
+        .back-link { display: inline-flex; align-items: center; text-decoration: none; color: #2368EE; font-size: 13px; font-weight: 700; text-transform: uppercase; margin-bottom: 20px; transition: color 0.2s; }
+        .back-link:hover { color: #EE6023; }
+
+        /* Шапка тренажера */
+        .header { border-bottom: 4px solid #EE6023; padding-bottom: 15px; margin-bottom: 20px; text-align: center; }
+        .header h1 { font-size: 26px; font-weight: 900; color: #2368EE; text-transform: uppercase; margin-bottom: 4px; }
+        .header p { font-size: 13px; font-weight: 700; color: #929292; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Переключатель режимов */
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .mode-tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 1px solid #D1D1D1;
+            border-radius: 6px;
+            background-color: #F4F7FE;
+            color: #2368EE;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .mode-tab:hover { background-color: #e2eafc; }
+        .mode-tab.active {
+            background-color: #2368EE;
+            color: #FFFFFF;
+            border-color: #2368EE;
+        }
+
+        /* Прогресс-бар */
+        .progress-container { display: flex; justify-content: center; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .progress-bar { display: inline-block; background-color: #F4F7FE; color: #2368EE; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 6px; text-transform: uppercase; }
+        .mistake-badge { display: none; background-color: #FFF5F5; color: #e53e3e; border: 1px solid #FEB2B2; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 6px; text-transform: uppercase; cursor: pointer; }
+        .mistake-badge:hover { background-color: #FED7D7; }
+        
+        /* Интерактивная зона слова */
+        .word-box { 
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px; 
+            padding: 35px 20px; 
+            border: 1px solid #AFAFAF; 
+            border-radius: 6px; 
+            background-color: #FFFFFF; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05); 
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .category-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #EE6023;
+            background-color: #FFF4EF;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #FAD5C5;
+        }
+
+        .prompt-hint {
+            font-size: 15px;
+            font-weight: 600;
+            color: #555555;
+        }
+
+        .word-display { 
+            font-size: 32px; 
+            font-weight: 900; 
+            letter-spacing: 0.5px; 
+            color: #000000;
+            line-height: 1.25;
+        }
+
+        .meaning-badge {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2368EE;
+            background-color: #F4F7FE;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid #D8E3FC;
+            max-width: 90%;
+        }
+
+        /* Варианты ответа */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        @media (max-width: 480px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .word-display { font-size: 26px; }
+        }
+
+        .option-btn {
+            padding: 15px 16px;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 700;
+            color: #2368EE;
+            background-color: #F4F7FE;
+            border: 2px solid #D1D1D1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2eafc;
+            border-color: #2368EE;
+            color: #EE6023;
+        }
+        .option-btn:disabled {
+            cursor: default;
+        }
+        .option-btn.correct-choice {
+            background-color: #38a169 !important;
+            border-color: #38a169 !important;
+            color: #FFFFFF !important;
+        }
+        .option-btn.wrong-choice {
+            background-color: #e53e3e !important;
+            border-color: #e53e3e !important;
+            color: #FFFFFF !important;
+            text-decoration: line-through;
+        }
+        
+        .status-msg { font-size: 15px; font-weight: 700; min-height: 24px; text-align: center; line-height: 1.4; }
+        .status-msg.green { color: #38a169; text-transform: uppercase; }
+        .status-msg.red { color: #e53e3e; }
+        
+        .answer-hint { display: inline-block; background: #F4F7FE; padding: 8px 14px; border-radius: 6px; border: 1px solid #D1D1D1; font-size: 15px; font-weight: 600; color: #333; margin-top: 8px; text-transform: none; }
+        .answer-hint em { font-style: normal; color: #2368EE; font-weight: 900; text-decoration: underline; }
+        .rule-note { display: block; font-size: 13px; color: #666666; font-weight: 400; margin-top: 4px; }
+
+        /* Кнопки управления */
+        .nav-buttons { display: flex; flex-direction: column; gap: 10px; }
+        
+        .action-btn { 
+            background-color: #2368EE; 
+            color: #ffffff; 
+            border: none; 
+            padding: 14px 20px; 
+            font-family: inherit;
+            font-size: 14px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            width: 100%; 
+            text-transform: uppercase;
+            transition: background-color 0.2s;
+        }
+        .action-btn:hover { background-color: #1a52c7; }
+        
+        .back-btn { background-color: #F4F7FE; color: #2368EE; border: 1px solid #D1D1D1; }
+        .back-btn:hover { background-color: #e2eafc; }
+        
+        .restart-btn { background-color: #38a169; }
+        .restart-btn:hover { background-color: #2f8757; }
+
+        .mistake-btn { background-color: #EE6023; }
+        .mistake-btn:hover { background-color: #d65017; }
+
+        .footer { text-align: center; margin-top: 50px; font-size: 13px; color: #929292; font-weight: 700; line-height: 1.6; border-top: 1px solid #E0E0E0; padding-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Фирменная шапка -->
+        <div class="brand-header">
+            <span class="brand-name">НМ | Никита Мельников</span>
+            <a href="tel:+79274223559" class="brand-phone">+7 927 422 35 59</a>
+        </div>
+
+        <!-- Ссылка назад -->
+        <a href="../" class="back-link">← Меню платформы</a>
+
+        <!-- Шапка -->
+        <div class="header">
+            <h1>МОРФОЛОГИЧЕСКИЕ НОРМЫ</h1>
+            <p>ЗАДАНИЕ 7 ЕГЭ</p>
+        </div>
+
+        <!-- Выбор режима -->
+        <div class="mode-tabs">
+            <button class="mode-tab active" id="tab-all" onclick="switchMode('all')">Все слова (238)</button>
+            <button class="mode-tab" id="tab-nom" onclick="switchMode('nom')">И.п. мн.ч. (-А/-Я, -Ы/-И)</button>
+            <button class="mode-tab" id="tab-gen" onclick="switchMode('gen')">Р.п. мн.ч. (-ОВ / Ø)</button>
+        </div>
+
+        <!-- Прогресс -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressInfo">Загрузка...</div>
+            <div class="mistake-badge" id="mistakeBadge" onclick="practiceMistakes()">Ошибки: 0 (отработать)</div>
+        </div>
+
+        <!-- Интерактивное поле слова -->
+        <div class="word-box" id="wordBox">
+            <span class="category-tag" id="categoryTag">Категория</span>
+            <div class="prompt-hint" id="promptHint">Поставьте слово в нужную форму:</div>
+            <div class="word-display" id="wordDisplay">...</div>
+            <div class="meaning-badge" id="meaningBadge" style="display: none;"></div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="nav-buttons">
+            <button class="action-btn" id="nextActionBtn" style="display: none;" onclick="advance()">Следующее слово →</button>
+            <button class="action-btn back-btn" id="backActionBtn" style="display: none;" onclick="goBack()">← Назад</button>
+            <button class="action-btn mistake-btn" id="mistakesActionBtn" style="display: none;" onclick="practiceMistakes()">Отработать ошибки ↻</button>
+            <button class="action-btn restart-btn" id="restartActionBtn" style="display: none;" onclick="restartTest()">Пройти заново ↻</button>
+        </div>
+
+        <!-- Подвал -->
+        <div class="footer">
+            <span>НМ | Никита Мельников</span><br>
+            <span>+7 927 422 35 59</span>
+        </div>
+    </div>
+
+<script>
+    // Полная база существительных из файла «7_Морфологические_нормы_теория.pdf»
+    // type: 'nom' (И.п. мн.ч.) или 'gen' (Р.п. мн.ч.)
+    const rawDataset = [
+        // === И.п. мн.ч. — Окончания -Ы / -И (стр. 2-3) ===
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'ректор (мн.ч.)', correct: 'рЕкторы', wrong: 'ректора', note: 'Окончание -Ы (нужно запомнить)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'архитектор (мн.ч.)', correct: 'архитЕкторы', wrong: 'архитектора', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'бухгалтер (мн.ч.)', correct: 'бухгАлтеры', wrong: 'бухгалтера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'диктор (мн.ч.)', correct: 'дИкторы', wrong: 'диктора', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'диспетчер (мн.ч.)', correct: 'диспЕтчеры', wrong: 'диспетчера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'инженер (мн.ч.)', correct: 'инженЕры', wrong: 'инженера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'кондитер (мн.ч.)', correct: 'кондИтеры', wrong: 'кондитера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'лектор (мн.ч.)', correct: 'лЕкторы', wrong: 'лектора', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'маляр (мн.ч.)', correct: 'малярЫ', wrong: 'маляра', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'столяр (мн.ч.)', correct: 'столярЫ', wrong: 'столяра', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'провизор (мн.ч.)', correct: 'провИзоры', wrong: 'провизора', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'продюсер (мн.ч.)', correct: 'продЮсеры', wrong: 'продюсера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'риелтор (мн.ч.)', correct: 'риЕлторы', wrong: 'риелтора', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'тренер (мн.ч.)', correct: 'трЕнеры', wrong: 'тренера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'шофёр (мн.ч.)', correct: 'шофЁры', wrong: 'шофера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'штурман (мн.ч.)', correct: 'штУрманы', wrong: 'штурмана', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'брелок (мн.ч.)', correct: 'брелОки', wrong: 'брелки', note: 'Беглая гласная О сохраняется: брелОки' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'бульдозер (мн.ч.)', correct: 'бульдОзеры', wrong: 'бульдозера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: '(мусоро-, газо-) провод (мн.ч.)', correct: 'газопровОды', wrong: 'газопровода', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'госпиталь (мн.ч.)', correct: 'гОспита́ли', wrong: 'госпиталя', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'грифель (мн.ч.)', correct: 'грИфели', wrong: 'грифеля', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'кабель (мн.ч.)', correct: 'кАбели', wrong: 'кабеля', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'диспансер (мн.ч.)', correct: 'диспансЕры', wrong: 'диспансера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'договор (мн.ч.)', correct: 'договОры', wrong: 'договора', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'допуск (мн.ч.)', correct: 'дОпуски', wrong: 'допуска', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'комбайнер (мн.ч.)', correct: 'комбАйнеры', wrong: 'комбайнера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'контейнер (мн.ч.)', correct: 'контЕйнеры', wrong: 'контейнера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'конус (мн.ч.)', correct: 'кОнусы', wrong: 'конуса', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'круг (мн.ч.)', correct: 'кругИ', wrong: 'круга', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'лифт (мн.ч.)', correct: 'лИфты', wrong: 'лифта', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'месяц (мн.ч.)', correct: 'мЕсяцы', wrong: 'месяца', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'очерк (мн.ч.)', correct: 'Очерки', wrong: 'очерка', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'плеер (мн.ч.)', correct: 'плЕеры', wrong: 'плеера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'полис (мн.ч.)', correct: 'пОлисы', wrong: 'полиса', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'полк (мн.ч.)', correct: 'полкИ', wrong: 'полка', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'порт (мн.ч.)', correct: 'пОрты', wrong: 'порта', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'принтер (мн.ч.)', correct: 'прИнтеры', wrong: 'принтера', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'слог (мн.ч.)', correct: 'слОги', wrong: 'слога', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'слой (мн.ч.)', correct: 'слоИ', wrong: 'слоя', note: 'Окончание -И' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'соус (мн.ч.)', correct: 'сОусы', wrong: 'соуса', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'текст (мн.ч.)', correct: 'тЕксты', wrong: 'текста', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'торт (мн.ч.)', correct: 'тОрты', wrong: 'торта', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'фильтр (мн.ч.)', correct: 'фИльтры', wrong: 'фильтра', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'флот (мн.ч.)', correct: 'флОты', wrong: 'флота', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'фронт (мн.ч.)', correct: 'фрОнты', wrong: 'фронта', note: 'Окончание -Ы' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-Ы/-И)', base: 'ярус (мн.ч.)', correct: 'Ярусы', wrong: 'яруса', note: 'Окончание -Ы' },
+
+        // === И.п. мн.ч. — Окончания -А / -Я (стр. 2-3) ===
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'директор (мн.ч.)', correct: 'директорА', wrong: 'директоры', note: 'Нестандартное окончание -А (нужно запомнить)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'доктор (мн.ч.)', correct: 'докторА', wrong: 'докторы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'профессор (мн.ч.)', correct: 'профессорА', wrong: 'профессоры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'повар (мн.ч.)', correct: 'поварА', wrong: 'повары', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'кучер (мн.ч.)', correct: 'кучерА', wrong: 'кучеры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'мастер (мн.ч.)', correct: 'мастерА', wrong: 'мастеры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'юнкер (мн.ч.)', correct: 'юнкерА', wrong: 'юнкеры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'хутор (мн.ч.)', correct: 'хуторА', wrong: 'хуторы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'буфер (мн.ч.)', correct: 'буферА', wrong: 'буферы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'веер (мн.ч.)', correct: 'веерА', wrong: 'вееры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'вечер (мн.ч.)', correct: 'вечерА', wrong: 'вечеры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'катер (мн.ч.)', correct: 'катерА', wrong: 'катеры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'номер (мн.ч.)', correct: 'номерА', wrong: 'номеры', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'бок (мн.ч.)', correct: 'бокА', wrong: 'боки', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'облако (мн.ч.)', correct: 'облакА', wrong: 'облаки', note: 'Окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'окорок (мн.ч.)', correct: 'окорокА', wrong: 'окороки', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'округ (мн.ч.)', correct: 'округА', wrong: 'округи', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'остров (мн.ч.)', correct: 'островА', wrong: 'островы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'парус (мн.ч.)', correct: 'парусА', wrong: 'парусы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'голос (мн.ч.)', correct: 'голосА', wrong: 'голосы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'борт (мн.ч.)', correct: 'бортА', wrong: 'борты', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'сорт (мн.ч.)', correct: 'сортА', wrong: 'сорты', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'паспорт (мн.ч.)', correct: 'паспортА', wrong: 'паспарты', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'погреб (мн.ч.)', correct: 'погребА', wrong: 'погребы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'поезд (мн.ч.)', correct: 'поездА', wrong: 'поезды', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'стадо (мн.ч.)', correct: 'стадА', wrong: 'стады', note: 'Окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'город (мн.ч.)', correct: 'городА', wrong: 'городы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'пояс (мн.ч.)', correct: 'поясА', wrong: 'поясы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'стог (мн.ч.)', correct: 'стогА', wrong: 'стоги', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'терем (мн.ч.)', correct: 'теремА', wrong: 'теремы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'тетерев (мн.ч.)', correct: 'тетеревА', wrong: 'тетеревы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'том (мн.ч.)', correct: 'томА', wrong: 'томы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'череп (мн.ч.)', correct: 'черепА', wrong: 'черепы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'шомпол (мн.ч.)', correct: 'шомполА', wrong: 'шомполы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'купол (мн.ч.)', correct: 'куполА', wrong: 'куполы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'колокол (мн.ч.)', correct: 'колоколА', wrong: 'колоколы', note: 'Нестандартное окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'вензель (мн.ч.)', correct: 'вензелЯ', wrong: 'вензели', note: 'Нестандартное окончание -Я' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'тополь (мн.ч.)', correct: 'тополЯ', wrong: 'тополи', note: 'Нестандартное окончание -Я' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'якорь (мн.ч.)', correct: 'якорЯ', wrong: 'якори', note: 'Нестандартное окончание -Я' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'край (мн.ч.)', correct: 'краЯ', wrong: 'краи', note: 'Нестандартное окончание -Я' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'дупло (мн.ч.)', correct: 'дУпла', wrong: 'дуплы', note: 'Окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'туловище (мн.ч.)', correct: 'тУловища', wrong: 'туловищи', note: 'Окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'весло (мн.ч.)', correct: 'вЁсла', wrong: 'вёслы', note: 'Окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'оконце (мн.ч.)', correct: 'окОнца', wrong: 'оконцы', note: 'Окончание -А' },
+        { type: 'nom', cat: 'И.п. мн.ч. (-А/-Я)', base: 'солнце (мн.ч.)', correct: 'сОлнца', wrong: 'солнцы', note: 'Окончание -А' },
+
+        // === И.п. мн.ч. — Зависимость от значения (стр. 4-5) ===
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'адрес (мн.ч.)', meaning: 'Значение: письменное приветствие, поздравление', correct: 'Адресы', wrong: 'адреса', note: 'АДРЕСЫ (поздравления), но АДРЕСА (местонахождение)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'адрес (мн.ч.)', meaning: 'Значение: местожительство / местонахождение', correct: 'адресА', wrong: 'адресы', note: 'АДРЕСА (местожительство), но АДРЕСЫ (приветствия)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'хлеб (мн.ч.)', meaning: 'Значение: печёное изделие (печь ...)', correct: 'хлЕбы', wrong: 'хлеба', note: 'ХЛЕБЫ (печёные изделия), но ХЛЕБА (злаки в поле)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'хлеб (мн.ч.)', meaning: 'Значение: злаки в поле (спели ...)', correct: 'хлебА', wrong: 'хлебы', note: 'ХЛЕБА (злаки), но ХЛЕБЫ (печёные изделия)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'колено (мн.ч.)', meaning: 'Значение: часть ноги (опустился на ...)', correct: 'колЕни', wrong: 'колена', note: 'КОЛЕНИ (часть ноги), но КОЛЕНА (изгиб, поколение)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'колено (мн.ч.)', meaning: 'Значение: изгиб реки; фигура в танце; поколение', correct: 'колЕна', wrong: 'колени', note: 'КОЛЕНА (реки, до седьмого колена), но КОЛЕНИ (ноги)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'корпус (мн.ч.)', meaning: 'Значение: туловище человека; свод текстов', correct: 'кОрпусы', wrong: 'корпуса', note: 'КОРПУСЫ (туловище, свод текстов), но КОРПУСА (здания, войска)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'корпус (мн.ч.)', meaning: 'Значение: отдельное здание; войсковое соединение', correct: 'корпусА', wrong: 'корпусы', note: 'КОРПУСА (здания заводов), но КОРПУСЫ (туловища)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'лагерь (мн.ч.)', meaning: 'Значение: общественно-политические группировки', correct: 'лАгери', wrong: 'лагеря', note: 'Враждебные ЛАГЕРИ (группировки), но пионерские ЛАГЕРЯ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'лагерь (мн.ч.)', meaning: 'Значение: военные, пионерские, туристические', correct: 'лагерЯ', wrong: 'лагери', note: 'Туристические ЛАГЕРЯ, но политические ЛАГЕРИ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'мех (мн.ч.)', meaning: 'Значение: сосуд; приспособление для нагнетания воздуха', correct: 'мЕхи', wrong: 'меха', note: 'Кузнечные МЕХИ (для воздуха), но купеческие МЕХА (одежда)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'мех (мн.ч.)', meaning: 'Значение: меховые изделия, пушнина', correct: 'мехА', wrong: 'мехи', note: 'МЕХА (изделия), но кузнечные МЕХИ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'муж (мн.ч.)', meaning: 'Значение: мужчина в высоком стиле (учёные ...)', correct: 'мужИ', wrong: 'мужья', note: 'Государственные МУЖИ, но МУЖЬЯ (супруги)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'муж (мн.ч.)', meaning: 'Значение: супруг (жёны и ...)', correct: 'мужьЯ', wrong: 'мужи', note: 'МУЖЬЯ (супруги), но учёные МУЖИ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'лист (мн.ч.)', meaning: 'Значение: тонкий пласт материала (металлические ...)', correct: 'листЫ', wrong: 'листья', note: 'Металлические ЛИСТЫ, но ЛИСТЬЯ у растений' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'лист (мн.ч.)', meaning: 'Значение: у растений (осенью летели ...)', correct: 'лИстья', wrong: 'листы', note: 'ЛИСТЬЯ (на деревьях), но ЛИСТЫ (бумаги, металла)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'образ (мн.ч.)', meaning: 'Значение: в литературе, искусстве (персонажей)', correct: 'Образы', wrong: 'образа', note: 'ОБРАЗЫ персонажей, но ОБРАЗА святых (иконы)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'образ (мн.ч.)', meaning: 'Значение: иконы (святых)', correct: 'образА', wrong: 'образы', note: 'ОБРАЗА (иконы), но музыкальные ОБРАЗЫ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'орден (мн.ч.)', meaning: 'Значение: рыцарское/монашеское объединение; архитект.', correct: 'Ордены', wrong: 'ордена', note: 'Рыцарские ОРДЕНЫ, но ОРДЕНА и медали' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'орден (мн.ч.)', meaning: 'Значение: знак отличия за заслуги (и медали)', correct: 'орденА', wrong: 'ордены', note: 'ОРДЕНА (награды), но монашеские ОРДЕНЫ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'пропуск (мн.ч.)', meaning: 'Значение: пробелы, отсутствие (в тексте / занятий)', correct: 'прОпуски', wrong: 'пропуска', note: 'ПРОПУСКИ занятий, но ПРОПУСКА (документы)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'пропуск (мн.ч.)', meaning: 'Значение: документ на право входа куда-либо', correct: 'пропускА', wrong: 'пропуски', note: 'Разовые ПРОПУСКА, но ПРОПУСКИ в тексте' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'род (мн.ч.)', meaning: 'Значение: грамматический термин; в литературе', correct: 'рОды', wrong: 'рода', note: 'РОДЫ и жанры литературы, но РОДА войск' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'род (мн.ч.)', meaning: 'Значение: об армии (... войск, оружия)', correct: 'родА', wrong: 'роды', note: 'РОДА войск, но РОДЫ, числа и падежи' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'счёт (мн.ч.)', meaning: 'Значение: в выражениях о мести (свести ...)', correct: 'счЁты', wrong: 'счета', note: 'Свести СЧЁТЫ, но СЧЕТА за электричество' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'счёт (мн.ч.)', meaning: 'Значение: денежный документ (за воду, свет)', correct: 'счетА', wrong: 'счёты', note: 'СЧЕТА (документы), но особые СЧЁТЫ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'сын (мн.ч.)', meaning: 'Значение: уроженцы страны (лучшие ... отечества)', correct: 'сынЫ', wrong: 'сыновья', note: 'СЫНЫ отечества, но СЫНОВЬЯ (дети)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'сын (мн.ч.)', meaning: 'Значение: дети мужского пола у родителей', correct: 'сыновьЯ', wrong: 'сыны', note: 'СЫНОВЬЯ (дети), но СЫНЫ родины' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'учитель (мн.ч.)', meaning: 'Значение: глава, автор учения (... жизни)', correct: 'учИтели', wrong: 'учителя', note: 'УЧИТЕЛИ жизни (идейные), но школьные УЧИТЕЛЯ' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'учитель (мн.ч.)', meaning: 'Значение: преподаватели в школе', correct: 'учителЯ', wrong: 'учители', note: 'УЧИТЕЛЯ (преподаватели), но УЧИТЕЛИ жизни' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'тон (мн.ч.)', meaning: 'Значение: музыкальный звук; в медицине (... сердца)', correct: 'тОны', wrong: 'тона', note: 'Музыкальные ТОНЫ, но серо-зелёные ТОНА (оттенки)' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'тон (мн.ч.)', meaning: 'Значение: цвет, оттенок (серо-зелёные ...)', correct: 'тонА', wrong: 'тоны', note: 'ТОНА (оттенки цвета), но ТОНЫ сердца' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'ворот (мн.ч.)', meaning: 'Значение: край одежды вокруг шеи (гимнастёрок)', correct: 'вОроты', wrong: 'ворота', note: 'ВОРОТЫ гимнастёрок, но распахнутые ВОРОТА' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'ворот (мн.ч.)', meaning: 'Значение: проезд в стене или ограде (сарая)', correct: 'ворОта', wrong: 'вороты', note: 'ВОРОТА сарая, но ВОРОТЫ одежды' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'провод (мн.ч.)', meaning: 'Значение: гулянье при прощании (... зимы, в армию)', correct: 'прОводы', wrong: 'провода', note: 'ПРОВОДЫ зимы, но высоковольтные ПРОВОДА' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'провод (мн.ч.)', meaning: 'Значение: проволока, кабель (высоковольтные ...)', correct: 'проводА', wrong: 'проводы', note: 'ПРОВОДА (кабель), но ПРОВОДЫ гостей' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'год (мн.ч.)', meaning: 'Значение: период, промежуток времени (школьные ...)', correct: 'гОды', wrong: 'года', note: 'Школьные ГОДЫ, но в устойчивом выражении: войти в ГОДА' },
+        { type: 'nom', cat: 'И.п. мн.ч. (По значению)', base: 'год (мн.ч.)', meaning: 'Значение: в устойчивом выражении «войти в ...»', correct: 'годА', wrong: 'годы', note: 'Войти в ГОДА (= повзрослеть)' },
+
+        // === Р.п. мн.ч. — Парные предметы (стр. 6) ===
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'бронхи (Р.п. — нет чего?)', correct: 'брОнхов', wrong: 'бронх', note: 'Парный/составной орган: окончание -ОВ' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'гольфы (Р.п. — пара чего?)', correct: 'гОльфов', wrong: 'гольф', note: 'Запомнить: гольфов (но: чулок, носков)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'джинсы (Р.п. — нет чего?)', correct: 'джИнсов', wrong: 'джинс', note: 'Окончание -ОВ: джинсов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'носки (Р.п. — пара чего?)', correct: 'носкОв', wrong: 'носок', note: 'Короткие носки -> длинное окончание -ОВ (носков)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'очки (Р.п. — нет чего?)', correct: 'очкОв', wrong: 'очек', note: 'Окончание -ОВ: очков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'сапоги (Р.п. — пара чего?)', correct: 'сапОг', wrong: 'сапогов', note: 'Нулевое окончание: сапог' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'чулки (Р.п. — пара чего?)', correct: 'чулОк', wrong: 'чулков', note: 'Длинные чулки -> короткое (нулевое) окончание: чулок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'туфли (Р.п. — пара чего?)', correct: 'тУфель', wrong: 'туфлей', note: 'Нулевое окончание: туфель' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'бахилы (Р.п. — пара чего?)', correct: 'бахИл', wrong: 'бахилов', note: 'Нулевое окончание: бахил' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'ботинки (Р.п. — пара чего?)', correct: 'ботИнок', wrong: 'ботинков', note: 'Нулевое окончание: ботинок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'валенки (Р.п. — пара чего?)', correct: 'вАленок', wrong: 'валенков', note: 'Нулевое окончание: валенок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'гетры (Р.п. — пара чего?)', correct: 'гЕтр', wrong: 'гетров', note: 'Нулевое окончание: гетр' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'калоши (Р.п. — пара чего?)', correct: 'калОш', wrong: 'калошей', note: 'Нулевое окончание: калош' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'кальсоны (Р.п. — нет чего?)', correct: 'кальсОн', wrong: 'кальсонов', note: 'Нулевое окончание: кальсон' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'колготки (Р.п. — пара чего?)', correct: 'колгОток', wrong: 'колготков', note: 'Нулевое окончание: колготок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'кроссовки (Р.п. — пара чего?)', correct: 'кроссОвок', wrong: 'кроссовков', note: 'Нулевое окончание: кроссовок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'лосины (Р.п. — нет чего?)', correct: 'лосИн', wrong: 'лосинов', note: 'Нулевое окончание: лосин' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'мокасины (Р.п. — пара чего?)', correct: 'мокасИн', wrong: 'мокасинов', note: 'Нулевое окончание: мокасин' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'панталоны (Р.п. — нет чего?)', correct: 'панталОн', wrong: 'панталонов', note: 'Нулевое окончание: панталон' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'плечи (Р.п. — с чего?)', correct: 'плЕч', wrong: 'плечей', note: 'Нулевое окончание: с плеч' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'погоны (Р.п. — пара чего?)', correct: 'погОн', wrong: 'погонов', note: 'Нулевое окончание: погон' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'рейтузы (Р.п. — нет чего?)', correct: 'рейтУз', wrong: 'рейтузов', note: 'Нулевое окончание: рейтуз' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'серьги (Р.п. — пара чего?)', correct: 'серЁг', wrong: 'серьг', note: 'Нулевое окончание: серёг' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'шаровары (Р.п. — нет чего?)', correct: 'шаровАр', wrong: 'шароваров', note: 'Нулевое окончание: шаровар' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'шорты (Р.п. — нет чего?)', correct: 'шОрт', wrong: 'шортов', note: 'Нулевое окончание: шорт' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Парные предметы)', base: 'эполеты (Р.п. — пара чего?)', correct: 'эполЕт', wrong: 'эполетов', note: 'Нулевое окончание: эполет' },
+
+        // === Р.п. мн.ч. — Единицы измерения (стр. 6) ===
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: '(кило-, милли-) метр (Р.п. — 100 ...)', correct: 'мЕтров', wrong: 'метр', note: 'Окончание -ОВ: километров, метров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: '(кило-, милли-) грамм (Р.п. — 500 ...)', correct: 'грАммов', wrong: 'грамм', note: 'В строгой норме ЕГЭ окончание -ОВ: граммов, килограммов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'акр (Р.п. — 50 ...)', correct: 'Акров', wrong: 'акр', note: 'Окончание -ОВ: акров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'гектар (Р.п. — 10 ...)', correct: 'гектАров', wrong: 'гектар', note: 'Окончание -ОВ: гектаров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'дюйм (Р.п. — 15 ...)', correct: 'дЮймов', wrong: 'дюйм', note: 'Окончание -ОВ: дюймов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'бит (Р.п. — 5 ...)', correct: 'бИт', wrong: 'битов', note: 'При указании на количество: 5 бит (нулевое окончание)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'ватт (Р.п. — 200 ...)', correct: 'вАтт', wrong: 'ваттов', note: 'При указании на количество: 200 ватт (нулевое окончание)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'вольт (Р.п. — 220 ...)', correct: 'вОльт', wrong: 'вольтов', note: 'При указании на количество: 220 вольт (нулевое окончание)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'радиан (Р.п. — 100 ...)', correct: 'радиАн', wrong: 'радианов', note: 'При указании на количество: 100 радиан (нулевое окончание)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'ампер (Р.п. — 10 ...)', correct: 'ампЕр', wrong: 'амперов', note: 'При указании на количество: 10 ампер (нулевое окончание)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Единицы измерения)', base: 'герц (Р.п. — 10 ...)', correct: 'гЕрц', wrong: 'герцев', note: 'При указании на количество: 10 герц (нулевое окончание)' },
+
+        // === Р.п. мн.ч. — Народы, национальности и военные (стр. 7) ===
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'абхаз (Р.п. мн.ч.)', correct: 'абхАзов', wrong: 'абхаз', note: 'Окончание -ОВ: абхазов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'аварец (Р.п. мн.ч.)', correct: 'авАрцев', wrong: 'аварец', note: 'Окончание -ЕВ: аварцев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'венгр (Р.п. мн.ч.)', correct: 'вЕнгров', wrong: 'венгр', note: 'Окончание -ОВ: венгров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'казак (Р.п. мн.ч.)', correct: 'казакОв', wrong: 'казак', note: 'Окончание -ОВ: казаков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'казах (Р.п. мн.ч.)', correct: 'казАхов', wrong: 'казах', note: 'Окончание -ОВ: казахов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'калмык (Р.п. мн.ч.)', correct: 'калмЫков', wrong: 'калмык', note: 'Окончание -ОВ: калмыков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'киргиз (Р.п. мн.ч.)', correct: 'киргИзов', wrong: 'киргиз', note: 'Окончание -ОВ: киргизов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'монгол (Р.п. мн.ч.)', correct: 'монгОлов', wrong: 'монгол', note: 'Окончание -ОВ: монголов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'поляк (Р.п. мн.ч.)', correct: 'полЯков', wrong: 'поляк', note: 'Окончание -ОВ: поляков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'удмурт (Р.п. мн.ч.)', correct: 'удмУртов', wrong: 'удмурт', note: 'Окончание -ОВ: удмуртов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'узбек (Р.п. мн.ч.)', correct: 'узбЕков', wrong: 'узбек', note: 'Окончание -ОВ: узбеков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'хакас (Р.п. мн.ч.)', correct: 'хакАсов', wrong: 'хакас', note: 'Окончание -ОВ: хакасов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'чех (Р.п. мн.ч.)', correct: 'чЕхов', wrong: 'чех', note: 'Окончание -ОВ: чехов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'эскимос (Р.п. мн.ч.)', correct: 'эскимОсов', wrong: 'эскимос', note: 'Окончание -ОВ: эскимосов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'якут (Р.п. мн.ч.)', correct: 'якУтов', wrong: 'якут', note: 'Окончание -ОВ: якутов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'абориген (Р.п. мн.ч.)', correct: 'аборигЕнов', wrong: 'абориген', note: 'Исключение (основа на -н, но -ОВ): аборигенов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'бедуин (Р.п. мн.ч.)', correct: 'бедуИнов', wrong: 'бедуин', note: 'Исключение (основа на -н, но -ОВ): бедуинов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'эвен (Р.п. мн.ч.)', correct: 'эвЕнов', wrong: 'эвен', note: 'Исключение (основа на -н, но -ОВ): эвенов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'англичанин (Р.п. мн.ч.)', correct: 'англичАн', wrong: 'англичанов', note: 'Нулевое окончание: англичан' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'армянин (Р.п. мн.ч.)', correct: 'армЯн', wrong: 'армянов', note: 'Нулевое окончание: армян' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'башкир (Р.п. мн.ч.)', correct: 'башкИр', wrong: 'башкиров', note: 'Нулевое окончание: башкир' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'болгарин (Р.п. мн.ч.)', correct: 'болгАр', wrong: 'болгаров', note: 'Нулевое окончание: болгар' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'грузин (Р.п. мн.ч.)', correct: 'грузИн', wrong: 'грузинов', note: 'Нулевое окончание: грузин' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'лезгин (Р.п. мн.ч.)', correct: 'лезгИн', wrong: 'лезгинов', note: 'Нулевое окончание: лезгин' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'осетин (Р.п. мн.ч.)', correct: 'осетИн', wrong: 'осетинов', note: 'Нулевое окончание: осетин' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'румын (Р.п. мн.ч.)', correct: 'румЫн', wrong: 'румынов', note: 'Нулевое окончание: румын' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'татарин (Р.п. мн.ч.)', correct: 'татАр', wrong: 'татаров', note: 'Нулевое окончание: татар' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'цыган (Р.п. мн.ч.)', correct: 'цыгАн', wrong: 'цыганов', note: 'Нулевое окончание: цыган' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Национальности)', base: 'турок (Р.п. мн.ч.)', correct: 'тУрок', wrong: 'турков', note: 'Исключение с нулевым окончанием: турок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Военные)', base: 'партизан (Р.п. мн.ч.)', correct: 'партизАн', wrong: 'партизанов', note: 'Только нулевое окончание: отряд партизан' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Военные)', base: 'солдат (Р.п. мн.ч.)', correct: 'солдАт', wrong: 'солдатов', note: 'Только нулевое окончание: много солдат' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Военные)', base: 'минёр (Р.п. мн.ч.)', correct: 'минЁров', wrong: 'минёр', note: 'Только окончание -ОВ: минёров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Военные)', base: 'сапёр (Р.п. мн.ч.)', correct: 'сапЁров', wrong: 'сапёр', note: 'Только окончание -ОВ: сапёров' },
+
+        // === Р.п. мн.ч. — Овощи, фрукты (стр. 7) ===
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'абрикос (Р.п. — килограмм ...)', correct: 'абрикОсов', wrong: 'абрикос', note: 'Окончание -ОВ: абрикосов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'ананас (Р.п. — много ...)', correct: 'ананАсов', wrong: 'ананас', note: 'Окончание -ОВ: ананасов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'апельсин (Р.п. — килограмм ...)', correct: 'апельсИнов', wrong: 'апельсин', note: 'Окончание -ОВ: апельсинов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'арбуз (Р.п. — много ...)', correct: 'арбУзов', wrong: 'арбуз', note: 'Окончание -ОВ: арбузов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'банан (Р.п. — связка ...)', correct: 'банАнов', wrong: 'банан', note: 'Окончание -ОВ: бананов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'лимон (Р.п. — килограмм ...)', correct: 'лимОнов', wrong: 'лимон', note: 'Окончание -ОВ: лимонов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'мандарин (Р.п. — килограмм ...)', correct: 'мандарИнов', wrong: 'мандарин', note: 'Окончание -ОВ: мандаринов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'помидор (Р.п. — килограмм ...)', correct: 'помидОров', wrong: 'помидор', note: 'Окончание -ОВ: помидоров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'томат (Р.п. — килограмм ...)', correct: 'томАтов', wrong: 'томат', note: 'Окончание -ОВ: томатов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'баклажан (Р.п. — килограмм ...)', correct: 'баклажАнов', wrong: 'баклажан', note: 'Из примера на стр. 2: килограмм баклажанов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'яблоко (Р.п. — килограмм ...)', correct: 'Яблок', wrong: 'яблоков', note: 'Нулевое окончание: яблок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'груша (Р.п. — килограмм ...)', correct: 'грУш', wrong: 'грушей', note: 'Нулевое окончание: груш' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'слива (Р.п. — килограмм ...)', correct: 'слИв', wrong: 'сливов', note: 'Нулевое окончание: слив' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Овощи, фрукты)', base: 'дыня (Р.п. — много ...)', correct: 'дЫнь', wrong: 'дыней', note: 'Нулевое окончание: дынь' },
+
+        // === Р.п. мн.ч. — Правила на -НЯ, -ЦЕ/-ЕЦ, -ЬЕ/-ЬЯ (стр. 8) ===
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -НЯ)', base: 'богиня (Р.п. мн.ч.)', correct: 'богИнь', wrong: 'богиней', note: 'Перед -НЯ гласный -> в Р.п. мн.ч. пишется Ь' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -НЯ)', base: 'барышня (Р.п. мн.ч.)', correct: 'бАрышень', wrong: 'барышн', note: 'Исключение (перед -НЯ согласный, но пишется Ь): барышень' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -НЯ)', base: 'боярышня (Р.п. мн.ч.)', correct: 'боЯрышень', wrong: 'боярышн', note: 'Исключение (пишется Ь): боярышень' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -НЯ)', base: 'кухня (Р.п. мн.ч.)', correct: 'кУхонь', wrong: 'кухн', note: 'Исключение (пишется Ь): кухонь' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -НЯ)', base: 'деревня (Р.п. мн.ч.)', correct: 'деревЕнь', wrong: 'деревн', note: 'Исключение (пишется Ь): деревень' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЦЕ/-ЕЦ)', base: 'полотенце (Р.п. мн.ч.)', correct: 'полотЕнец', wrong: 'полотенцев', note: 'В И.п. на -ЦЕ -> в Р.п. мн.ч. -ЕЦ (нулевое окончание)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЦЕ/-ЕЦ)', base: 'абзац (Р.п. мн.ч.)', correct: 'абзАцев', wrong: 'абзац', note: 'В И.п. на -АЦ/-ЕЦ -> в Р.п. мн.ч. окончание -ЕВ: абзацев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЦЕ/-ЕЦ)', base: 'деревце (Р.п. мн.ч.)', correct: 'дерЕвцев', wrong: 'деревец', note: 'Исключение: деревцев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЦЕ/-ЕЦ)', base: 'болотце (Р.п. мн.ч.)', correct: 'болОтцев', wrong: 'болотец', note: 'Исключение: болотцев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЦЕ/-ЕЦ)', base: 'кружевце (Р.п. мн.ч.)', correct: 'крУжевцев', wrong: 'кружевец', note: 'Исключение: кружевцев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЦЕ/-ЕЦ)', base: 'оконце (Р.п. мн.ч.)', correct: 'окОнцев', wrong: 'оконец', note: 'Исключение: оконцев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЦЕ/-ЕЦ)', base: 'солнце (Р.п. мн.ч.)', correct: 'сОлнц', wrong: 'солнцев', note: 'Исключение (нулевое окончание): солнц' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'низовье (Р.п. мн.ч.)', correct: 'низОвьев', wrong: 'низовий', note: 'Исключение с окончанием -ЕВ: низовьев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'верховье (Р.п. мн.ч.)', correct: 'верхОвьев', wrong: 'верховий', note: 'Исключение с окончанием -ЕВ: верховьев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'устье (Р.п. мн.ч.)', correct: 'Устьев', wrong: 'устий', note: 'Исключение с окончанием -ЕВ: устьев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'коренья (Р.п. мн.ч.)', correct: 'корЕньев', wrong: 'корений', note: 'Исключение с окончанием -ЕВ: кореньев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'лохмотья (Р.п. мн.ч.)', correct: 'лохмОтьев', wrong: 'лохмотий', note: 'Исключение с окончанием -ЕВ: лохмотьев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'подмастерье (Р.п. мн.ч.)', correct: 'подмастЕрьев', wrong: 'подмастерий', note: 'Исключение с окончанием -ЕВ: подмастерьев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'платье (Р.п. мн.ч.)', correct: 'плАтьев', wrong: 'платий', note: 'Исключение с окончанием -ЕВ: платьев' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Слова на -ЬЕ/-ЬЯ)', base: 'хлопья (Р.п. мн.ч.)', correct: 'хлОпьев', wrong: 'хлопий', note: 'Исключение с окончанием -ЕВ: хлопьев' },
+
+        // === Р.п. мн.ч. — Следует запомнить (-ОВ, стр. 9) ===
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'анчоусы (Р.п. мн.ч.)', correct: 'анчОусов', wrong: 'анчоус', note: 'Окончание -ОВ: анчоусов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'бампер (Р.п. мн.ч.)', correct: 'бАмперов', wrong: 'бампер', note: 'Окончание -ОВ: бамперов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'браслет (Р.п. мн.ч.)', correct: 'браслЕтов', wrong: 'браслет', note: 'Окончание -ОВ: браслетов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'брелок (Р.п. мн.ч.)', correct: 'брелОков', wrong: 'брелков', note: 'Окончание -ОВ (беглая О не выпадает): брелоков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'габариты (Р.п. мн.ч.)', correct: 'габарИтов', wrong: 'габарит', note: 'Окончание -ОВ: габаритов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'гарнитур (Р.п. мн.ч.)', correct: 'гарнитУров', wrong: 'гарнитур', note: 'Окончание -ОВ: гарнитуров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'голубцы (Р.п. мн.ч.)', correct: 'голубцОв', wrong: 'голубец', note: 'Окончание -ОВ: голубцов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'дебаты (Р.п. мн.ч.)', correct: 'дебАтов', wrong: 'дебат', note: 'Окончание -ОВ: дебатов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'жаворонок (Р.п. мн.ч.)', correct: 'жАворонков', wrong: 'жаворонок', note: 'Окончание -ОВ: жаворонков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'займ / заём (Р.п. мн.ч.)', correct: 'зАймов', wrong: 'заём', note: 'Окончание -ОВ: займов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'заморозки (Р.п. мн.ч.)', correct: 'зАморозков', wrong: 'заморозок', note: 'Окончание -ОВ: заморозков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'консервы (Р.п. мн.ч.)', correct: 'консЕрвов', wrong: 'консерв', note: 'Окончание -ОВ: консервов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'корнишоны (Р.п. мн.ч.)', correct: 'корнишОнов', wrong: 'корнишон', note: 'Окончание -ОВ: корнишонов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'кулон (Р.п. мн.ч.)', correct: 'кулОнов', wrong: 'кулон', note: 'Окончание -ОВ: кулонов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'кулуары (Р.п. мн.ч.)', correct: 'кулуАров', wrong: 'кулуар', note: 'Окончание -ОВ: кулуаров' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'куранты (Р.п. мн.ч.)', correct: 'курАнтов', wrong: 'курант', note: 'Окончание -ОВ: курантов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'мускул (Р.п. мн.ч.)', correct: 'мУскулов', wrong: 'мускул', note: 'Окончание -ОВ: мускулов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'нервы (Р.п. мн.ч.)', correct: 'нЕрвов', wrong: 'нерв', note: 'Окончание -ОВ: нервов' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'огрызок (Р.п. мн.ч.)', correct: 'огрЫзков', wrong: 'огрызок', note: 'Окончание -ОВ: огрызков' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'опёнок (Р.п. мн.ч.)', correct: 'опЁнков', wrong: 'опёнок', note: 'Окончание -ОВ: опёнков (и опят)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (-ОВ / Запомнить)', base: 'очистки (Р.п. мн.ч.)', correct: 'очИстков', wrong: 'очисток', note: 'Окончание -ОВ: очистков' },
+
+        // === Р.п. мн.ч. — Следует запомнить (Нулевое окончание, стр. 9-10) ===
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'басня (Р.п. — много ...)', correct: 'бАсен', wrong: 'басней', note: 'Из примера на стр. 2: много басен (нулевое окончание)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'брызги (Р.п. — много ...)', correct: 'брЫзг', wrong: 'брызгов', note: 'Нулевое окончание: брызг' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'бубны (Р.п. мн.ч.)', correct: 'бУбен', wrong: 'бубнов', note: 'Нулевое окончание: бубен' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'весло (Р.п. — пара ...)', correct: 'вЁсел', wrong: 'вёслов', note: 'Нулевое окончание: вёсел' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'дело (Р.п. — много ...)', correct: 'дЕл', wrong: 'делов', note: 'Нулевое окончание: дел' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'знамя (Р.п. — много ...)', correct: 'знамЁн', wrong: 'знамёнов', note: 'Нулевое окончание: знамён' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'зразы (Р.п. — порция ...)', correct: 'зрАз', wrong: 'зразов', note: 'Нулевое окончание: зраз' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'каникулы (Р.п. — время ...)', correct: 'канИкул', wrong: 'каникулов', note: 'Нулевое окончание: каникул' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'кишка (Р.п. мн.ч.)', correct: 'кишОк', wrong: 'кишков', note: 'Нулевое окончание: кишок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'клавиша (Р.п. — много ...)', correct: 'клАвиш', wrong: 'клавишей', note: 'Нулевое окончание: клавиш' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'координаты (Р.п. — нет ...)', correct: 'координАт', wrong: 'координатов', note: 'Нулевое окончание: координат' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'кочерга (Р.п. — пять ...)', correct: 'кочерЁг', wrong: 'кочерг', note: 'Нулевое окончание (беглая Ё): кочерёг' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'кресло (Р.п. — ряд ...)', correct: 'крЕсел', wrong: 'креслов', note: 'Нулевое окончание: кресел' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'крестьянин (Р.п. — много ...)', correct: 'крестьЯн', wrong: 'крестьянов', note: 'Нулевое окончание: крестьян' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'лыжи (Р.п. — пара ...)', correct: 'лЫж', wrong: 'лыжей', note: 'Нулевое окончание: лыж' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'макароны (Р.п. — пачка ...)', correct: 'макарОн', wrong: 'макаронов', note: 'Нулевое окончание: макарон' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'манжета (Р.п. — пара ...)', correct: 'манжЕт', wrong: 'манжетов', note: 'Нулевое окончание: манжет' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'метла (Р.п. — пять ...)', correct: 'мЁтел', wrong: 'мётлов', note: 'Нулевое окончание: мётел (в файле: мётл)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'опилки (Р.п. — мешок ...)', correct: 'опИлок', wrong: 'опилков', note: 'Нулевое окончание: опилок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'пастбище (Р.п. — много ...)', correct: 'пАстбищ', wrong: 'пастбищей', note: 'Нулевое окончание: пастбищ' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'перила (Р.п. — без ...)', correct: 'перИл', wrong: 'перилов', note: 'Нулевое окончание: перил' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'пиала (Р.п. — несколько ...)', correct: 'пиАл', wrong: 'пиалов', note: 'Нулевое окончание: пиал' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'племя (Р.п. — много ...)', correct: 'племЁн', wrong: 'племёнов', note: 'Нулевое окончание: племён' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'потёмки (Р.п. — в ...)', correct: 'потЁмок', wrong: 'потёмков', note: 'Нулевое окончание: потёмок' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'притча (Р.п. — сборник ...)', correct: 'прИтч', wrong: 'притчей', note: 'Нулевое окончание: притч' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'прозвище (Р.п. — много ...)', correct: 'прОзвищ', wrong: 'прозвищей', note: 'Нулевое окончание: прозвищ' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'ратуша (Р.п. — много ...)', correct: 'рАтуш', wrong: 'ратушей', note: 'Нулевое окончание: ратуш' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'розга (Р.п. — пучок ...)', correct: 'рОзог', wrong: 'розгов', note: 'Нулевое окончание: розог' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'роща (Р.п. — много ...)', correct: 'рОщ', wrong: 'рощей', note: 'Нулевое окончание: рощ' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'сардина (Р.п. — банка ...)', correct: 'сардИн', wrong: 'сардинов', note: 'Нулевое окончание: сардин' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'средство (Р.п. — нет ...)', correct: 'срЕдств', wrong: 'средствов', note: 'Нулевое окончание: средств' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'строфа (Р.п. — пять ...)', correct: 'стрОф', wrong: 'строфов', note: 'Нулевое окончание: строф' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'судьба (Р.п. — много ...)', correct: 'сУдеб', wrong: 'судьб', note: 'Нулевое окончание: судеб' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'сумерки (Р.п. — до ...)', correct: 'сУмерек', wrong: 'сумерков', note: 'Нулевое окончание: сумерек' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'седло (Р.п. — пять ...)', correct: 'сЁдел', wrong: 'сёдлов', note: 'Нулевое окончание: сёдел' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'тапка (Р.п. — пара ...)', correct: 'тАпок / тАпочек', wrong: 'тапков', note: 'Нулевое окончание: тапок, тапочек (ж.р. тапка)' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'туловище (Р.п. — несколько ...)', correct: 'тУловищ', wrong: 'туловищей', note: 'Нулевое окончание: туловищ' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'училище (Р.п. — много ...)', correct: 'учИлищ', wrong: 'училищей', note: 'Нулевое окончание: училищ' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'хлопоты (Р.п. — много ...)', correct: 'хлопОт', wrong: 'хлопотов', note: 'Нулевое окончание: хлопот' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'хранилище (Р.п. — много ...)', correct: 'хранИлищ', wrong: 'хранилищей', note: 'Нулевое окончание: хранилищ' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'чернила (Р.п. — нет ...)', correct: 'чернИл', wrong: 'чернилов', note: 'Нулевое окончание: чернил' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'чучело (Р.п. — несколько ...)', correct: 'чУчел', wrong: 'чучелов', note: 'Нулевое окончание: чучел' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'шахматы (Р.п. — нет ...)', correct: 'шАхмат', wrong: 'шахматов', note: 'Нулевое окончание: шахмат' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'шпроты (Р.п. — банка ...)', correct: 'шпрОт', wrong: 'шпротов', note: 'Нулевое окончание: шпрот' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'ядро (Р.п. — несколько ...)', correct: 'Ядер', wrong: 'ядров', note: 'Нулевое окончание: ядер' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'яйцо (Р.п. — десяток ...)', correct: 'яИц', wrong: 'яйцов', note: 'Нулевое окончание: яиц' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'вафля (Р.п. — пачка ...)', correct: 'вАфель', wrong: 'вафлей', note: 'Нулевое окончание: вафель' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'капля (Р.п. — несколько ...)', correct: 'кАпель', wrong: 'каплей', note: 'Нулевое окончание: капель' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'кастрюля (Р.п. — много ...)', correct: 'кастрЮль', wrong: 'кастрюлей', note: 'Нулевое окончание: кастрюль' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'петля (Р.п. — много ...)', correct: 'пЕтель', wrong: 'петлей', note: 'Нулевое окончание: петель' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'сабля (Р.п. — много ...)', correct: 'сАбель', wrong: 'саблей', note: 'Нулевое окончание: сабель' },
+        { type: 'gen', cat: 'Р.п. мн.ч. (Нулевое окончание)', base: 'цапля (Р.п. — стая ...)', correct: 'цАпель', wrong: 'цаплей', note: 'Нулевое окончание: цапель' }
+    ];
+
+    let currentMode = 'all';
+    let dataset = [];
+    let mistakes = [];
+    let activeIdx = 0;
+    let rightCount = 0;
+    let totalClicks = 0;
+    let locked = false;
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function updateTabCounts() {
+        const nomCount = rawDataset.filter(i => i.type === 'nom').length;
+        const genCount = rawDataset.filter(i => i.type === 'gen').length;
+        document.getElementById('tab-all').innerText = `Все слова (${rawDataset.length})`;
+        document.getElementById('tab-nom').innerText = `И.п. мн.ч. (${nomCount})`;
+        document.getElementById('tab-gen').innerText = `Р.п. мн.ч. (${genCount})`;
+    }
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-tab').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`tab-${mode}`).classList.add('active');
+        restartTest();
+    }
+
+    function initializeDataset(customList = null) {
+        let source = customList;
+        if (!source) {
+            if (currentMode === 'all') {
+                source = [...rawDataset];
+            } else {
+                source = rawDataset.filter(item => item.type === currentMode);
+            }
+        }
+        dataset = shuffle([...source]);
+    }
+
+    function refreshMeta() {
+        document.getElementById('progressInfo').innerText = `Осталось: ${dataset.length - activeIdx} | Счёт: ${rightCount}/${totalClicks}`;
+        const badge = document.getElementById('mistakeBadge');
+        if (mistakes.length > 0) {
+            badge.style.display = 'inline-block';
+            badge.innerText = `Ошибки: ${mistakes.length} (отработать)`;
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    function formatAccentHTML(text) {
+        let res = "";
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (ch === 'Ё' || (ch === ch.toUpperCase() && ch !== ch.toLowerCase() && /[А-ЯЁ]/.test(ch))) {
+                res += `<em>${ch}</em>`;
+            } else {
+                res += ch.toLowerCase();
+            }
+        }
+        return res;
+    }
+
+    function renderCard() {
+        const catEl = document.getElementById('categoryTag');
+        const hintEl = document.getElementById('promptHint');
+        const displayEl = document.getElementById('wordDisplay');
+        const meaningEl = document.getElementById('meaningBadge');
+        const optionsEl = document.getElementById('optionsGrid');
+        const msgEl = document.getElementById('statusMsg');
+
+        const btnNext = document.getElementById('nextActionBtn');
+        const btnBack = document.getElementById('backActionBtn');
+        const btnMistakes = document.getElementById('mistakesActionBtn');
+        const btnRestart = document.getElementById('restartActionBtn');
+        const progressEl = document.getElementById('progressInfo');
+
+        if (activeIdx >= dataset.length) {
+            catEl.style.display = 'none';
+            hintEl.style.display = 'none';
+            meaningEl.style.display = 'none';
+            optionsEl.innerHTML = '';
+            displayEl.innerHTML = "🎉 ГОТОВО!";
+            msgEl.className = "status-msg green";
+            msgEl.innerHTML = `Все слова в разделе пройдены!<br>Итоговый счёт: ${rightCount} из ${totalClicks}`;
+            
+            btnNext.style.display = 'none';
+            btnBack.style.display = 'none';
+            btnRestart.style.display = 'inline-block';
+            btnMistakes.style.display = mistakes.length > 0 ? 'inline-block' : 'none';
+            progressEl.style.display = 'none';
+            return;
+        }
+
+        locked = false;
+        const current = dataset[activeIdx];
+
+        catEl.style.display = 'inline-block';
+        catEl.innerText = current.cat;
+        hintEl.style.display = 'block';
+        hintEl.innerText = current.type === 'nom'
+            ? 'Выберите нормативную форму И.п. мн.ч.:'
+            : 'Выберите нормативную форму Р.п. мн.ч.:';
+
+        displayEl.innerText = current.base;
+
+        if (current.meaning) {
+            meaningEl.style.display = 'inline-block';
+            meaningEl.innerText = current.meaning;
+        } else {
+            meaningEl.style.display = 'none';
+        }
+
+        msgEl.innerHTML = "";
+        msgEl.className = "status-msg";
+        btnNext.style.display = 'none';
+        btnRestart.style.display = 'none';
+        btnMistakes.style.display = 'none';
+        progressEl.style.display = 'inline-block';
+        btnBack.style.display = activeIdx > 0 ? 'inline-block' : 'none';
+
+        // Перемешиваем варианты кнопок
+        const choices = shuffle([
+            { label: current.correct.toLowerCase(), isCorrect: true },
+            { label: current.wrong.toLowerCase(), isCorrect: false }
+        ]);
+
+        optionsEl.innerHTML = '';
+        choices.forEach(choice => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = choice.label;
+            btn.onclick = () => evaluate(choice.isCorrect, btn);
+            optionsEl.appendChild(btn);
+        });
+
+        refreshMeta();
+    }
+
+    function evaluate(isCorrect, clickedBtn) {
+        if (locked) return;
+        locked = true;
+        totalClicks++;
+
+        const current = dataset[activeIdx];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        const msgEl = document.getElementById('statusMsg');
+
+        if (isCorrect) {
+            clickedBtn.classList.add('correct-choice');
+            msgEl.className = "status-msg green";
+            msgEl.innerHTML = `Правильно!<span class="rule-note">${current.note}</span>`;
+            rightCount++;
+            // Удаляем из списка ошибок, если слово было отработано верно
+            mistakes = mistakes.filter(m => !(m.base === current.base && m.meaning === current.meaning));
+        } else {
+            clickedBtn.classList.add('wrong-choice');
+            allBtns.forEach(b => {
+                if (b.innerText === current.correct.toLowerCase()) {
+                    b.classList.add('correct-choice');
+                }
+            });
+            msgEl.className = "status-msg red";
+            const formattedCorrect = formatAccentHTML(current.correct);
+            msgEl.innerHTML = `Неверно. Правильно:<br><div class="answer-hint">${formattedCorrect}<span class="rule-note">${current.note}</span></div>`;
+            
+            // Добавляем в ошибки, если еще не добавлено
+            if (!mistakes.some(m => m.base === current.base && m.meaning === current.meaning)) {
+                mistakes.push(current);
+            }
+        }
+
+        document.getElementById('nextActionBtn').style.display = 'inline-block';
+        document.getElementById('backActionBtn').style.display = activeIdx > 0 ? 'inline-block' : 'none';
+        refreshMeta();
+    }
+
+    function advance() {
+        activeIdx++;
+        renderCard();
+    }
+
+    function goBack() {
+        if (activeIdx > 0) {
+            activeIdx--;
+            renderCard();
+        }
+    }
+
+    function practiceMistakes() {
+        if (mistakes.length === 0) return;
+        const toPractice = [...mistakes];
+        activeIdx = 0;
+        rightCount = 0;
+        totalClicks = 0;
+        initializeDataset(toPractice);
+        renderCard();
+    }
+
+    function restartTest() {
+        activeIdx = 0;
+        rightCount = 0;
+        totalClicks = 0;
+        initializeDataset();
+        renderCard();
+    }
+
+    window.onload = () => {
+        updateTabCounts();
+        initializeDataset();
+        renderCard();
+    };
+</script>
+</body>
+</html>
